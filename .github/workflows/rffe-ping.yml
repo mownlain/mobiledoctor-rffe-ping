@@ -1,18 +1,26 @@
-name: MobileDoctor RFFE weekly ping
+name: Supabase Keep Alive
 
 on:
   schedule:
-    - cron: '17 3 * * 1' # Monday 09:47 Myanmar time
+    # ၃ ရက်တစ်ကြိမ် UTC 00:00 (မြန်မာစံတော်ချိန် မနက် ၆:၃၀) မှာ အလိုအလျောက် Run မည်
+    - cron: '0 0 */3 * *'
+  # လိုအပ်ရင် ကိုယ်တိုင် Manual စမ်း Run ကြည့်နိုင်ရန်
   workflow_dispatch:
 
 jobs:
-  ping:
+  ping-supabase:
     runs-on: ubuntu-latest
     steps:
-      - name: Check read-only gateway
+      - name: Ping MobileDoctor_RFFE
         run: |
-          curl --fail --silent --show-error \
-            --max-time 30 \
-            --output /dev/null \
-            --write-out 'HTTP %{http_code}\n' \
-            'https://hrtgscrbcbnftfczhsbn.supabase.co/functions/v1/rffe-gateway?action=profiles&offset=0'
+          curl -s -o /dev/null -w "%{http_code}" \
+            -H "apikey: ${{ secrets.SUPABASE_KEY_1 }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_KEY_1 }}" \
+            "${{ secrets.SUPABASE_URL_1 }}/rest/v1/"
+
+      - name: Ping PhoneRepairPOS
+        run: |
+          curl -s -o /dev/null -w "%{http_code}" \
+            -H "apikey: ${{ secrets.SUPABASE_KEY_2 }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_KEY_2 }}" \
+            "${{ secrets.SUPABASE_URL_2 }}/rest/v1/"
