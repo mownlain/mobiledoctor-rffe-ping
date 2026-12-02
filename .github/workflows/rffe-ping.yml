@@ -1,4 +1,4 @@
-name: rffe_master_profiles
+name: name: MobileDoctor RFFE Keep Alive
 
 on:
   schedule:
