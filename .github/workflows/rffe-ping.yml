@@ -1,26 +1,25 @@
-name: name: MobileDoctor RFFE Keep Alive
+name: Keep Supabase Projects Alive
 
 on:
   schedule:
-    # ၃ ရက်တစ်ကြိမ် UTC 00:00 (မြန်မာစံတော်ချိန် မနက် ၆:၃၀) မှာ အလိုအလျောက် Run မည်
+    # ၃ ရက်တစ်ကြိမ် UTC 00:00 (မြန်မာစံတော်ချိန် မနက် ၆:၃၀) မှာ Run မည်
     - cron: '0 0 */3 * *'
-  # လိုအပ်ရင် ကိုယ်တိုင် Manual စမ်း Run ကြည့်နိုင်ရန်
   workflow_dispatch:
 
 jobs:
-  ping-supabase:
+  ping-all:
     runs-on: ubuntu-latest
     steps:
       - name: Ping MobileDoctor_RFFE
         run: |
-          curl -s -o /dev/null -w "%{http_code}" \
-            -H "apikey: ${{ secrets.SUPABASE_KEY_1 }}" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_KEY_1 }}" \
-            "${{ secrets.SUPABASE_URL_1 }}/rest/v1/"
+          curl -f -s -o /dev/null -w "RFFE Status: %{http_code}\n" \
+            -H "apikey: ${{ secrets.SUPABASE_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_KEY }}" \
+            "${{ secrets.SUPABASE_URL }}/rest/v1/keep_alive?select=*&limit=1"
 
       - name: Ping PhoneRepairPOS
         run: |
-          curl -s -o /dev/null -w "%{http_code}" \
-            -H "apikey: ${{ secrets.SUPABASE_KEY_2 }}" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_KEY_2 }}" \
-            "${{ secrets.SUPABASE_URL_2 }}/rest/v1/"
+          curl -f -s -o /dev/null -w "POS Status: %{http_code}\n" \
+            -H "apikey: ${{ secrets.SUPABASE_POS_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_POS_KEY }}" \
+            "${{ secrets.SUPABASE_POS_URL }}/rest/v1/keep_alive?select=*&limit=1"
